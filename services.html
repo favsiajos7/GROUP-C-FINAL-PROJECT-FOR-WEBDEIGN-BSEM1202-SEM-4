@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Services — Lambano Market SL</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="text-gray-900 overflow-x-hidden">
+
+  <header class="bg-green-200 sticky top-0 z-50 shadow-lg">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3 text-2xl md:text-3xl font-bold text-gray-900">
+        <img src="./image/logo1.png" alt="Lambano Market Logo" class="h-8 md:h-10 w-auto object-contain"
+          data-fallback="Logo">
+        <span>Lambano Market <span class="text-green-800">SL</span></span>
+      </a>
+      <nav class="hidden md:flex items-center gap-6">
+        <a href="index.html" class="nav-link text-gray-900 hover:text-green-700 duration-300">Home</a>
+        <a href="products.html" class="nav-link text-gray-900 hover:text-green-700 duration-300">Products</a>
+        <a href="services.html" class="nav-link text-gray-900 hover:text-green-700 duration-300">Services</a>
+        <a href="about.html" class="nav-link text-gray-900 hover:text-green-700 duration-300">About</a>
+        <a href="contact.html" class="nav-link text-gray-900 hover:text-green-700 duration-300">Contact</a>
+        <a href="cart.html" class="relative text-gray-900 hover:text-green-700 font-semibold">
+          Cart <span id="cartCount" class="hidden">0</span>
+        </a>
+        <a href="signin.html" class="auth-link text-gray-900 hover:text-green-700 font-semibold">Sign In</a>
+        <a href="products.html#sell"
+          class="bg-yellow-400 text-gray-900 px-6 py-2.5 rounded-full font-semibold hover:bg-yellow-500 duration-300 shadow-sm hover:shadow">
+          Sell Products
+        </a>
+      </nav>
+
+      <button onclick="openMenu()" class="md:hidden text-gray-900 text-3xl focus:outline-none"
+        aria-label="Open Menu">☰</button>
+    </div>
+  </header>
+
+  <div id="mobileMenu">
+    <button class="close-btn" onclick="closeMenu()" aria-label="Close Menu">✕</button>
+    <a href="index.html" class="nav-link-mobile" onclick="closeMenu()">Home</a>
+    <a href="products.html" class="nav-link-mobile" onclick="closeMenu()">Products</a>
+    <a href="services.html" class="nav-link-mobile" onclick="closeMenu()">Services</a>
+    <a href="about.html" class="nav-link-mobile" onclick="closeMenu()">About</a>
+    <a href="contact.html" class="nav-link-mobile" onclick="closeMenu()">Contact</a>
+    <a href="cart.html" onclick="closeMenu()">Cart <span id="cartCountMobile" class="hidden">0</span></a>
+    <a href="signin.html" class="auth-link-mobile" onclick="closeMenu()">Sign In</a>
+  </div>
+
+  <section class="bg-orange-50 py-16">
+    <div class="max-w-7xl mx-auto px-6 text-center reveal">
+      <h1 class="text-4xl md:text-5xl font-bold text-green-900">Our Services</h1>
+      <p class="text-gray-600 mt-4 max-w-2xl mx-auto">
+        Beyond the marketplace, we provide the digital infrastructure that helps farmers and buyers thrive.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-20 bg-white">
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+
+      <div class="bg-orange-50 rounded-3xl p-8 text-center reveal">
+        <div class="w-20 h-20 mx-auto rounded-2xl bg-white overflow-hidden flex items-center justify-center shadow">
+          <img src="./image/young.webp" alt="Farmer support" class="w-full h-full object-cover" data-fallback="Image">
+        </div>
+        <h3 class="text-2xl font-bold mt-6">Farmer Support</h3>
+        <p class="text-gray-600 mt-4">
+          We help local farmers list, price, and photograph their produce so it reaches buyers across Sierra Leone —
+          including training on basic digital tools.
+        </p>
+      </div>
+
+      <div class="bg-orange-50 rounded-3xl p-8 text-center reveal">
+        <div class="w-20 h-20 mx-auto rounded-2xl bg-white grid grid-cols-3 gap-1 p-2 shadow">
+          <img src="./image/am.png" alt="Afrimoney" class="w-full h-full object-contain" data-fallback="MM">
+          <img src="./image/oran m.png" alt="Orange Money" class="w-full h-full object-contain" data-fallback="MM">
+          <img src="./image/slcb.png" alt="SLCB" class="w-full h-full object-contain">
+        </div>
+        <h3 class="text-2xl font-bold mt-6">Mobile Money</h3>
+        <p class="text-gray-500 mt-4">
+          Pay and get paid securely using Orange Money, Afrimoney, or direct bank transfer — no need for a traditional
+          bank account.
+        </p>
+      </div>
+
+      <div class="bg-orange-50 rounded-3xl p-8 text-center reveal">
+        <div class="w-20 h-20 mx-auto rounded-2xl bg-white overflow-hidden flex items-center justify-center shadow">
+          <img src="./image/delivery.png" alt="Delivery" class="w-full h-full object-cover" data-fallback="Image">
+        </div>
+        <h3 class="text-2xl font-bold mt-6">Delivery Network</h3>
+        <p class="text-gray-500 mt-4">
+          Our riders bring fresh produce from farms straight to your doorstep across Freetown and surrounding
+          districts.
+        </p>
+      </div>
+
+      <div class="bg-orange-50 rounded-3xl p-8 text-center reveal">
+        <div class="w-20 h-20 mx-auto rounded-2xl bg-white flex items-center justify-center shadow text-4xl">📦</div>
+        <h3 class="text-2xl font-bold mt-6">Bulk Orders</h3>
+        <p class="text-gray-500 mt-4">
+          Restaurants, schools, and businesses can place recurring bulk orders directly with our verified farmer
+          network.
+        </p>
+      </div>
+
+      <div class="bg-orange-50 rounded-3xl p-8 text-center reveal">
+        <div class="w-20 h-20 mx-auto rounded-2xl bg-white flex items-center justify-center shadow text-4xl">🌱</div>
+        <h3 class="text-2xl font-bold mt-6">Quality Assurance</h3>
+        <p class="text-gray-500 mt-4">
+          Every farmer on our platform is verified, and produce is checked for freshness before it's listed.
+        </p>
+      </div>
+
+      <div class="bg-orange-50 rounded-3xl p-8 text-center reveal">
+        <div class="w-20 h-20 mx-auto rounded-2xl bg-white flex items-center justify-center shadow text-4xl">📞</div>
+        <h3 class="text-2xl font-bold mt-6">Customer Support</h3>
+        <p class="text-gray-500 mt-4">
+          Our local support team is available by phone and WhatsApp to help with orders, deliveries, and listings.
+        </p>
+      </div>
+
+    </div>
+  </section>
+
+  <section class="py-20 bg-green-900">
+    <div class="max-w-5xl mx-auto px-6 text-center reveal">
+      <h2 class="text-3xl md:text-4xl font-bold text-white">Need a custom solution?</h2>
+      <p class="text-gray-300 mt-4 max-w-2xl mx-auto">
+        Get in touch and our team will work with you to find the right service for your farm or business.
+      </p>
+      <a href="contact.html"
+        class="inline-block mt-8 bg-yellow-400 text-gray-900 px-8 py-4 rounded-full font-bold hover:bg-yellow-500 duration-300">
+        Contact Us
+      </a>
+    </div>
+  </section>
+
+  <footer id="contact" class="bg-black text-white py-16">
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+      <div>
+        <h2 class="text-3xl font-bold text-yellow-400">Lambano Market SL</h2>
+        <p class="text-gray-400 mt-5">Sierra Leone's digital agricultural marketplace for all your local products.</p>
+      </div>
+      <div>
+        <h3 class="text-xl font-bold mb-5">Quick Links</h3>
+        <ul class="space-y-3 text-gray-400">
+          <li><a href="index.html" class="hover:text-white">Home</a></li>
+          <li><a href="products.html" class="hover:text-white">Products</a></li>
+          <li><a href="services.html" class="hover:text-white">Services</a></li>
+          <li><a href="cart.html" class="hover:text-white">Cart</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-xl font-bold mb-5">Company</h3>
+        <ul class="space-y-3 text-gray-400">
+          <li><a href="about.html" class="hover:text-white">About Us</a></li>
+          <li><a href="about.html#mission" class="hover:text-white">Our Mission</a></li>
+          <li><a href="contact.html" class="hover:text-white">Contact</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="text-xl font-bold mb-5">Contact</h3>
+        <ul class="space-y-3 text-gray-400">
+          <li>Freetown, Sierra Leone</li>
+          <li>+232 76 301 695</li>
+          <li>✉ lambanonaturals@gmail.com</li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-gray-800 mt-16 pt-8 text-center text-gray-500">
+      &copy; 2026 Lambano Market SL. All rights reserved.
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+
+</html>
