@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Account — Lambano Market SL</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="text-gray-900">
+
+  <!-- Simple navbar (same as others but script will enhance) -->
+   <header class="bg-green-200 sticky top-0 z-50 shadow-lg">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+
+      <a href="index.html" class="flex items-center gap-3 text-2xl md:text-3xl font-bold text-gray-900">
+        <img src="./image/logo1.png" alt="Lambano Market Logo" class="h-8 md:h-10 w-auto object-contain" data-fallback="Logo">
+        <span>Lambano Market</span> <span class="text-green-800">SL</span>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-6">
+        <a href="index.html" class="nav-link text-gray-900 hover:text-green-700 duration-300">Home</a>
+        <a href="products.html" class="nav-link text-gray-900 hover:text-green-700 duration-300">Products</a>
+        <a href="services.html" class="nav-link text-gray-900 hover:text-green-700 duration-300">Services</a>
+        <a href="about.html" class="nav-link text-gray-900 hover:text-green-700 duration-300">About</a>
+        <a href="contact.html" class="nav-link text-gray-900 hover:text-green-700 duration-300">Contact</a>
+        <a href="cart.html" class="relative text-gray-900 hover:text-green-700 ">
+          Cart <span id="cartCount" class="hidden">0</span>
+        </a>
+        <a href="signin.html" class="auth-link text-gray-900 hover:text-green-700 font-semibold">Sign In</a>
+        <a href="products.html#sell"
+          class="bg-yellow-400 text-gray-900 px-6 py-2.5 rounded-full font-semibold hover:bg-yellow-500 duration-300 shadow-sm hover:shadow">
+          Sell Products
+        </a>
+      
+      </nav>
+
+      <button onclick="openMenu()" class="md:hidden text-gray-900 text-3xl focus:outline-none" aria-label="Open Menu">☰</button>
+    </div>
+  </header>
+  <div id="mobileMenu" class="fixed inset-0 bg-green-900/95 z-50 flex flex-col items-center justify-center gap-6 transform translate-x-full transition-transform duration-300">
+    <button class="absolute top-5 right-5 text-white text-3xl" onclick="closeMenu()">✕</button>
+    <a href="index.html" class="text-white text-xl">Home</a>
+    <a href="products.html" class="text-white text-xl">Products</a>
+    <a href="cart.html" class="text-white text-xl">Cart</a>
+    <a href="account.html" class="text-white text-xl">Account</a>
+  </div>
+
+  <!-- ACCOUNT DASHBOARD (shown when signed in) -->
+  <section id="accountView" class="hidden py-10 bg-orange-50 min-h-screen">
+    <div class="max-w-7xl mx-auto px-6">
+      <div class="flex justify-between items-center mb-6">
+        <h1 class="text-3xl font-bold text-green-900">My Account</h1>
+        <button onclick="logoutUser()" class="text-red-600 font-semibold">Sign Out</button>
+      </div>
+      <div class="grid lg:grid-cols-4 gap-8">
+        <!-- Sidebar -->
+        <aside class="bg-white rounded-2xl p-4 shadow">
+          <button data-tab="orders" class="account-tab w-full text-left px-4 py-3 rounded-xl font-semibold bg-green-800 text-white mb-2">📦 Order History</button>
+          <button data-tab="details" class="account-tab w-full text-left px-4 py-3 rounded-xl font-semibold text-gray-700 hover:bg-orange-50">👤 Account Details</button>
+          <button data-tab="addresses" class="account-tab w-full text-left px-4 py-3 rounded-xl font-semibold text-gray-700 hover:bg-orange-50">📍 Saved Addresses</button>
+          <button data-tab="wishlist" class="account-tab w-full text-left px-4 py-3 rounded-xl font-semibold text-gray-700 hover:bg-orange-50">❤️ Wishlist</button>
+          <button data-tab="rewards" class="account-tab w-full text-left px-4 py-3 rounded-xl font-semibold text-gray-700 hover:bg-orange-50">🌱 Rewards</button>
+        </aside>
+
+        <!-- Main content panels -->
+        <div class="lg:col-span-3 space-y-6">
+          <!-- Orders Panel -->
+          <div id="tab-orders" class="account-panel bg-white rounded-2xl p-6 shadow">
+            <h2 class="text-xl font-bold">Order History</h2>
+            <div id="orderHistoryList" class="space-y-4 mt-4"></div>
+            <div id="noOrdersMsg" class="hidden text-center py-10 text-gray-500">No orders yet. Start shopping!</div>
+          </div>
+
+          <!-- Account Details Panel -->
+          <div id="tab-details" class="account-panel hidden bg-white rounded-2xl p-6 shadow">
+            <h2 class="text-xl font-bold mb-4">Personal Information</h2>
+            <form id="updateDetailsForm" class="grid md:grid-cols-2 gap-4">
+              <input type="text" id="accFullName" placeholder="Full Name" class="border rounded-xl p-3">
+              <input type="email" id="accEmail" readonly class="border rounded-xl p-3 bg-gray-100">
+              <input type="tel" id="accPhone" placeholder="Phone Number" class="border rounded-xl p-3">
+              <input type="password" id="accNewPassword" placeholder="New password (optional)" class="border rounded-xl p-3">
+              <button type="submit" class="bg-green-800 text-white py-3 rounded-full md:col-span-2 hover:bg-green-900">Save Changes</button>
+            </form>
+          </div>
+
+          <!-- Addresses Panel -->
+          <div id="tab-addresses" class="account-panel hidden bg-white rounded-2xl p-6 shadow">
+            <div class="flex justify-between items-center mb-4">
+              <h2 class="text-xl font-bold">Saved Addresses</h2>
+              <button id="showAddressFormBtn" class="bg-yellow-400 px-4 py-2 rounded-full text-sm font-semibold">+ Add New</button>
+            </div>
+            <div id="addressesList" class="grid md:grid-cols-2 gap-4"></div>
+            <form id="newAddressForm" class=" mt-6 border-t pt-6 grid md:grid-cols-2 gap-4">
+              <input type="text" id="addrLabel" placeholder="Label (Home/Office)" class="border p-3 rounded-xl">
+              <input type="text" id="addrStreet" placeholder="Street address" class="border p-3 rounded-xl">
+              <input type="text" id="addrCity" placeholder="City" class="border p-3 rounded-xl">
+              <input type="text" id="addrDistrict" placeholder="District" class="border p-3 rounded-xl">
+              <button type="submit" class="bg-green-800 text-white py-2 rounded-full">Save Address</button>
+              <button type="button" id="cancelAddressBtn" class="border border-gray-300 py-2 rounded-full">Cancel</button>
+            </form>
+          </div>
+
+          <!-- Wishlist Panel -->
+          <div id="tab-wishlist" class="account-panel hidden bg-white rounded-2xl p-6 shadow">
+            <h2 class="text-xl font-bold mb-4">Saved Items</h2>
+            <div id="wishlistGrid" class="grid sm:grid-cols-2 gap-4"></div>
+            <div id="emptyWishlistMsg" class="hidden text-center py-10 text-gray-500">No saved products. ❤️ items from product pages.</div>
+          </div>
+
+          <!-- Rewards Panel -->
+          <div id="tab-rewards" class="account-panel hidden bg-white rounded-2xl p-6 shadow">
+            <h2 class="text-xl font-bold">Your Impact</h2>
+            <div class="grid sm:grid-cols-3 gap-4 mt-4">
+              <div class="bg-orange-50 p-4 text-center rounded-xl"><span class="text-3xl font-bold text-green-800" id="loyaltyPointsDisplay">0</span><p class="text-sm">Loyalty Points</p></div>
+              <div class="bg-orange-50 p-4 text-center rounded-xl"><span class="text-3xl font-bold text-green-800" id="ordersCountDisplay">0</span><p class="text-sm">Orders Placed</p></div>
+              <div class="bg-orange-50 p-4 text-center rounded-xl"><span class="text-3xl font-bold text-green-800" id="kgSavedDisplay">0</span><p class="text-sm">kg Imperfect Saved</p></div>
+            </div>
+            <a href="products.html" class="inline-block mt-6 bg-green-800 text-white px-6 py-2 rounded-full hover:bg-green-900">Shop & Earn Points</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Guest view (shown when not signed in) -->
+  <section id="guestView" class="min-h-[70vh] bg-orange-50 flex items-center justify-center">
+    <div class="text-center max-w-md px-6">
+      <div class="text-6xl mb-4">🔒</div>
+      <h2 class="text-3xl font-bold text-green-900">You're not signed in</h2>
+      <p class="text-gray-600 mt-3">Sign in or create an account to view your dashboard, order history, and rewards.</p>
+      <div class="flex flex-col sm:flex-row gap-4 mt-8 justify-center">
+        <a href="signin.html?redirect=account.html" class="bg-green-800 text-white px-8 py-3 rounded-full font-bold hover:bg-green-900">Sign In</a>
+        <a href="signup.html?redirect=account.html" class="border-2 border-green-800 text-green-800 px-8 py-3 rounded-full font-bold hover:bg-green-800 hover:text-white">Create Account</a>
+      </div>
+    </div>
+  </section>
+
+ <footer id="contact" class="bg-black text-white py-16">
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+
+      <div>
+        <h2 class="text-3xl font-bold text-yellow-400">Lambano Market SL</h2>
+        <p class="text-gray-400 mt-5">
+          Sierra Leone's digital agricultural marketplace for all your local products.
+        </p>
+      </div>
+
+      <div>
+        <h3 class="text-xl font-bold mb-5">Quick Links</h3>
+        <ul class="space-y-3 text-gray-400">
+          <li><a href="index.html" class="hover:text-white">Home</a></li>
+          <li><a href="products.html" class="hover:text-white">Products</a></li>
+          <li><a href="services.html" class="hover:text-white">Services</a></li>
+          <li><a href="cart.html" class="hover:text-white">Cart</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-xl font-bold mb-5">Company</h3>
+        <ul class="space-y-3 text-gray-400">
+          <li><a href="about.html" class="hover:text-white">About Us</a></li>
+          <li><a href="about.html#mission" class="hover:text-white">Our Mission</a></li>
+          <li><a href="contact.html" class="hover:text-white">Contact</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-xl font-bold mb-5">Contact</h3>
+        <ul class="space-y-3 text-gray-400">
+          <li>Freetown, Sierra Leone</li>
+          <li>+232 76 301 695</li>
+          <li>✉ lambanonaturals@gmail.com</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="border-t border-gray-800 mt-16 pt-8 text-center text-gray-500">
+      &copy; 2026 Lambano Market SL. All rights reserved.
+    </div>
+  </footer>
+
+
+  <script src="script.js"></script>
+  <script>
+    // Account page specific logic (uses global functions from script.js)
+    function renderAccountUI() {
+      const user = getCurrentUser();
+      if (!user) {
+        document.getElementById("guestView")?.classList.remove("hidden");
+        document.getElementById("accountView")?.classList.add("hidden");
+        return;
+      }
+      document.getElementById("guestView")?.classList.add("hidden");
+      document.getElementById("accountView")?.classList.remove("hidden");
+
+      // Fill account details form
+      document.getElementById("accFullName").value = user.name || "";
+      document.getElementById("accEmail").value = user.email || "";
+      document.getElementById("accPhone").value = user.phone || "";
+
+      // Load orders
+      const allOrders = getOrders();
+      const userOrders = allOrders.filter(o => o.userEmail === user.email);
+      const ordersDiv = document.getElementById("orderHistoryList");
+      const noOrdersMsg = document.getElementById("noOrdersMsg");
+      if (userOrders.length) {
+        ordersDiv.innerHTML = userOrders.map(o => `
+          <div class="border rounded-xl p-4">
+            <div class="flex justify-between items-start">
+              <div><span class="font-bold">Order #${o.id}</span><br><span class="text-sm text-gray-500">${new Date(o.date).toLocaleDateString()}</span></div>
+              <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-semibold">${o.status}</span>
+            </div>
+            <div class="mt-2"><span class="font-semibold">Total:</span> NLe ${o.total}</div>
+            <ul class="mt-2 text-sm text-gray-600">${o.items.map(i => `<li>${i.name} x${i.qty} = NLe ${i.total}</li>`).join("")}</ul>
+          </div>
+        `).join("");
+        noOrdersMsg.classList.add("hidden");
+      } else {
+        ordersDiv.innerHTML = "";
+        noOrdersMsg.classList.remove("hidden");
+      }
+
+      // Load addresses
+      const allAddresses = getAddresses();
+      const userAddresses = allAddresses.filter(a => a.userEmail === user.email);
+      const addrContainer = document.getElementById("addressesList");
+      if (userAddresses.length) {
+        addrContainer.innerHTML = userAddresses.map(a => `
+          <div class="border p-3 rounded-xl">
+            <div class="font-bold">${a.label}</div>
+            <div class="text-sm">${a.street}, ${a.city}, ${a.district}</div>
+            <button onclick="removeAddressFromUI(${a.id})" class="text-red-500 text-xs mt-2 underline">Remove</button>
+          </div>
+        `).join("");
+      } else {
+        addrContainer.innerHTML = '<p class="text-gray-500 col-span-2">No saved addresses. Add one above.</p>';
+      }
+
+      // Load wishlist
+      const wishlist = getWishlist().filter(w => w.userEmail === user.email);
+      const wishGrid = document.getElementById("wishlistGrid");
+      const emptyWish = document.getElementById("emptyWishlistMsg");
+      if (wishlist.length) {
+        const wishProducts = wishlist.map(w => PRODUCTS.find(p => p.id === w.productId)).filter(p => p);
+        wishGrid.innerHTML = wishProducts.map(p => `
+          <div class="bg-orange-50 rounded-xl p-3 flex justify-between items-center">
+            <div><img src="${p.img}" class="w-16 h-16 object-contain" onerror="this.style.display='none'"><div class="font-bold">${p.name}</div><div>NLe ${p.price}</div></div>
+            <button onclick="removeWishlistItem('${p.id}')" class="bg-red-100 text-red-600 px-3 py-1 rounded-full text-sm">Remove</button>
+          </div>
+        `).join("");
+        emptyWish.classList.add("hidden");
+      } else {
+        wishGrid.innerHTML = "";
+        emptyWish.classList.remove("hidden");
+      }
+
+      // Rewards
+      let points = JSON.parse(localStorage.getItem("loyaltyPoints") || "{}")[user.email] || 0;
+      document.getElementById("loyaltyPointsDisplay").innerText = points;
+      document.getElementById("ordersCountDisplay").innerText = userOrders.length;
+      document.getElementById("kgSavedDisplay").innerText = Math.floor(userOrders.length * 1.5);
+    }
+
+    // Address removal helper
+    window.removeAddressFromUI = function(id) {
+      let addresses = getAddresses();
+      addresses = addresses.filter(a => a.id !== id);
+      localStorage.setItem(STORAGE_KEYS.addresses, JSON.stringify(addresses));
+      renderAccountUI();
+    };
+
+    // Wishlist removal helper
+    window.removeWishlistItem = function(productId) {
+      const user = getCurrentUser();
+      if (!user) return;
+      let wishlist = getWishlist();
+      wishlist = wishlist.filter(w => !(w.userEmail === user.email && w.productId === productId));
+      localStorage.setItem(STORAGE_KEYS.wishlist, JSON.stringify(wishlist));
+      renderAccountUI();
+      showToast("Removed from wishlist");
+    };
+
+    // Tab switching
+    document.querySelectorAll(".account-tab").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tabName = btn.dataset.tab;
+        document.querySelectorAll(".account-panel").forEach(panel => panel.classList.add("hidden"));
+        const targetPanel = document.getElementById(`tab-${tabName}`);
+        if (targetPanel) targetPanel.classList.remove("hidden");
+        // Update active styles
+        document.querySelectorAll(".account-tab").forEach(b => {
+          b.classList.remove("bg-green-800", "text-white");
+          b.classList.add("text-gray-700", "hover:bg-orange-50");
+        });
+        btn.classList.add("bg-green-800", "text-white");
+        btn.classList.remove("text-gray-700", "hover:bg-orange-50");
+      });
+    });
+
+    // Update account details form
+    document.getElementById("updateDetailsForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+      user.name = document.getElementById("accFullName").value;
+      user.phone = document.getElementById("accPhone").value;
+      const newPassword = document.getElementById("accNewPassword").value;
+      if (newPassword) user.password = newPassword;
+      // Update users array
+      let users = getUsers();
+      const index = users.findIndex(u => u.email === user.email);
+      if (index !== -1) users[index] = user;
+      localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
+      localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(user));
+      showToast("Account details updated");
+      renderAccountUI();
+    });
+
+    // Address form
+    const showAddrBtn = document.getElementById("showAddressFormBtn");
+    const addrForm = document.getElementById("newAddressForm");
+    if (showAddrBtn) {
+      showAddrBtn.addEventListener("click", () => addrForm.classList.toggle("hidden"));
+    }
+    document.getElementById("cancelAddressBtn")?.addEventListener("click", () => addrForm.classList.add("hidden"));
+    document.getElementById("newAddressForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = getCurrentUser();
+      if (!user) return;
+      const newAddr = {
+        id: Date.now(),
+        userEmail: user.email,
+        label: document.getElementById("addrLabel").value,
+        street: document.getElementById("addrStreet").value,
+        city: document.getElementById("addrCity").value,
+        district: document.getElementById("addrDistrict").value
+      };
+      if (!newAddr.label || !newAddr.street || !newAddr.city) {
+        showToast("Please fill all address fields");
+        return;
+      }
+      const addresses = getAddresses();
+      addresses.push(newAddr);
+      localStorage.setItem(STORAGE_KEYS.addresses, JSON.stringify(addresses));
+      addrForm.reset();
+      addrForm.classList.add("hidden");
+      renderAccountUI();
+      showToast("Address saved");
+    });
+
+    // Initial render
+    renderAccountUI();
+    // Make sure interactive header updates (if navbar exists on this page)
+    if (typeof initInteractiveHeader === 'function') initInteractiveHeader();
+  </script>
+</body>
+</html>
