@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Contact Us — Lambano Market SL</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body class="text-gray-900 overflow-x-hidden">
+
+  <header class="bg-green-200 sticky top-0 z-50 shadow-lg">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3 text-2xl md:text-3xl font-bold text-gray-900">
+        <img src="./image/logo1.png" alt="Lambano Market Logo" class="h-8 md:h-10 w-auto object-contain"
+          data-fallback="Logo">
+        <span>Lambano Market <span class="text-green-800">SL</span></span>
+      </a>
+      <nav class="hidden md:flex items-center gap-6">
+        <a href="index.html" class="nav-link text-gray-900 hover:text-green-700 duration-300">Home</a>
+        <a href="products.html" class="nav-link text-gray-900 hover:text-green-700 duration-300">Products</a>
+        <a href="services.html" class="nav-link text-gray-900 hover:text-green-700 duration-300">Services</a>
+        <a href="about.html" class="nav-link text-gray-900 hover:text-green-700 duration-300">About</a>
+        <a href="contact.html" class="nav-link text-gray-900 hover:text-green-700 duration-300">Contact</a>
+        <a href="cart.html" class="relative text-gray-900 hover:text-green-700">
+          Cart <span id="cartCount" class="hidden">0</span>
+        </a>
+        <a href="signin.html" class="auth-link text-gray-900 hover:text-green-700 font-semibold">Sign In</a>
+        <a href="products.html#sell"
+          class="bg-yellow-400 text-gray-900 px-6 py-2.5 rounded-full font-semibold hover:bg-yellow-500 duration-300 shadow-sm hover:shadow">
+          Sell Products
+        </a>
+      </nav>
+
+      <button onclick="openMenu()" class="md:hidden text-gray-900 text-3xl focus:outline-none"
+        aria-label="Open Menu">☰</button>
+    </div>
+  </header>
+
+
+
+  <section class="bg-orange-50 py-16">
+    <div class="max-w-7xl mx-auto px-6 text-center reveal">
+      <h1 class="text-4xl md:text-5xl font-bold text-green-900">Get In Touch</h1>
+      <p class="text-gray-600 mt-4 max-w-2xl mx-auto">
+        Have a question, suggestion, or need help with an order? We'd love to hear from you.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-20 bg-white">
+    <div class="max-w-6xl mx-auto px-6 grid grid-cols-1 lg:grid-cols-2 gap-12">
+
+      <!-- Contact Form -->
+      <div class="reveal">
+        <form id="contactForm" class="bg-orange-50 rounded-3xl p-8 space-y-5">
+          <div>
+            <label class="block font-semibold mb-2" for="cName">Full Name</label>
+            <input id="cName" type="text" required placeholder="Your name"
+              class="w-full px-4 py-3 rounded-xl border border-gray-200">
+          </div>
+          <div>
+            <label class="block font-semibold mb-2" for="cEmail">Email</label>
+            <input id="cEmail" type="email" required placeholder="you@example.com"
+              class="w-full px-4 py-3 rounded-xl border border-gray-200">
+          </div>
+          <div>
+            <label class="block font-semibold mb-2" for="cSubject">Subject</label>
+            <select id="cSubject" required class="w-full px-4 py-3 rounded-xl border border-gray-200">
+              <option value="">Select a subject</option>
+              <option>General Inquiry</option>
+              <option>Order Support</option>
+              <option>Become a Seller</option>
+              <option>Partnership</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold mb-2" for="cMessage">Message</label>
+            <textarea id="cMessage" required rows="5" placeholder="How can we help?"
+              class="w-full px-4 py-3 rounded-xl border border-gray-200"></textarea>
+          </div>
+          <button type="submit"
+            class="w-full bg-green-800 text-white px-8 py-4 rounded-full font-bold hover:bg-green-900 duration-300">
+            Send Message
+          </button>
+        </form>
+      </div>
+
+      <!-- Contact Info -->
+      <div class="reveal">
+        <div class="space-y-8">
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-full bg-green-200 flex items-center justify-center text-xl shrink-0">📍
+            </div>
+            <div>
+              <h3 class="text-xl font-bold">Our Location</h3>
+              <p class="text-gray-600 mt-1">Freetown, Sierra Leone</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-full bg-green-200 flex items-center justify-center text-xl shrink-0">📞
+            </div>
+            <div>
+              <h3 class="text-xl font-bold">Phone</h3>
+              <p class="text-gray-600 mt-1">+232 76 301 695</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-full bg-green-200 flex items-center justify-center text-xl shrink-0">✉️
+            </div>
+            <div>
+              <h3 class="text-xl font-bold">Email</h3>
+              <p class="text-gray-600 mt-1">lambanonaturals@gmail.com</p>
+            </div>
+          </div>
+          <div class="flex items-start gap-4">
+            <div class="w-12 h-12 rounded-full bg-green-200 flex items-center justify-center text-xl shrink-0">🕒
+            </div>
+            <div>
+              <h3 class="text-xl font-bold">Hours</h3>
+              <p class="text-gray-600 mt-1">Mon – Sat: 8:00 AM – 6:00 PM</p>
+            </div>
+          </div>
+
+          <div class="rounded-3xl overflow-hidden shadow-lg aspect-video bg-orange-50">
+            <img src="./image/far.jpg" alt="Lambano Market team" class="w-full h-full object-cover"
+              data-fallback="Image">
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer id="contact" class="bg-black text-white py-16">
+    <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+
+      <div>
+        <h2 class="text-3xl font-bold text-yellow-400">Lambano Market SL</h2>
+        <p class="text-gray-400 mt-5">
+          Sierra Leone's digital agricultural marketplace for all your local products.
+        </p>
+      </div>
+
+      <div>
+        <h3 class="text-xl font-bold mb-5">Quick Links</h3>
+        <ul class="space-y-3 text-gray-400">
+          <li><a href="index.html" class="hover:text-white">Home</a></li>
+          <li><a href="products.html" class="hover:text-white">Products</a></li>
+          <li><a href="services.html" class="hover:text-white">Services</a></li>
+          <li><a href="cart.html" class="hover:text-white">Cart</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-xl font-bold mb-5">Company</h3>
+        <ul class="space-y-3 text-gray-400">
+          <li><a href="about.html" class="hover:text-white">About Us</a></li>
+          <li><a href="about.html#mission" class="hover:text-white">Our Mission</a></li>
+          <li><a href="contact.html" class="hover:text-white">Contact</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h3 class="text-xl font-bold mb-5">Contact</h3>
+        <ul class="space-y-3 text-gray-400">
+          <li>Freetown, Sierra Leone</li>
+          <li>+232 76 301 695</li>
+          <li>✉ lambanonaturals@gmail.com</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="border-t border-gray-800 mt-16 pt-8 text-center text-gray-500">
+      &copy; 2026 Lambano Market SL. All rights reserved.
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script>
+    document.getElementById("contactForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      showToast("Message sent! We'll get back to you soon.");
+      e.target.reset();
+    });
+  </script>
+</body>
+
+</html>
