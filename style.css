@@ -1,0 +1,127 @@
+/* ===== Lambano Market SL - Shared Styles ===== */
+
+* { box-sizing: border-box; }
+
+body {
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* ---- Mobile Menu ---- */
+#mobileMenu {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 83, 45, 0.97);
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.75rem;
+  transform: translateX(100%);
+  transition: transform 0.35s ease;
+}
+#mobileMenu.open { transform: translateX(0); }
+#mobileMenu a, #mobileMenu button {
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+#mobileMenu .close-btn {
+  position: absolute;
+  top: 1.5rem;
+  right: 1.5rem;
+  font-size: 2rem;
+  background: none;
+  border: none;
+  color: #fff;
+}
+
+/* Active nav link */
+.nav-link.active {
+  color: #166534; /* green-800 */
+  font-weight: 700;
+  border-bottom: 2px solid #facc15; /* yellow-400 */
+}
+
+/* Cart badge */
+#cartCount, #cartCountMobile {
+  background: #166534;
+  color: #fff;
+  border-radius: 9999px;
+  font-size: 0.7rem;
+  padding: 0.05rem 0.4rem;
+  margin-left: 0.25rem;
+  min-width: 1.1rem;
+  text-align: center;
+  display: inline-block;
+}
+
+/* Image placeholder */
+.img-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #f0fdf4;
+  color: #15803d;
+  font-size: 0.85rem;
+  text-align: center;
+  padding: 1rem;
+}
+
+/* Toast */
+#toast {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translate(-50%, 150%);
+  background: #14532d;
+  color: #fff;
+  padding: 0.85rem 1.5rem;
+  border-radius: 9999px;
+  font-weight: 600;
+  z-index: 200;
+  transition: transform 0.35s ease;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+}
+#toast.show { transform: translate(-50%, 0); }
+
+/* Category pill */
+.cat-pill {
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.cat-pill.active {
+  background: #166534;
+  color: #fff;
+}
+
+/* Quantity stepper */
+.qty-btn {
+  width: 2rem;
+  height: 2rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #f0fdf4;
+  font-weight: 700;
+  user-select: none;
+}
+.qty-btn:hover { background: #dcfce7; }
+
+/* Form focus */
+input:focus, textarea:focus, select:focus {
+  outline: 2px solid #166534;
+  outline-offset: 1px;
+}
+
+/* Smooth section reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
