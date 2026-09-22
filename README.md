@@ -1,4 +1,4 @@
-# 🌾 Lambano Market SL
+#   Lambano Market SL
 
 **A Digital Agricultural Marketplace for Sierra Leone**
 
