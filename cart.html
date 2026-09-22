@@ -79,6 +79,77 @@
     </div>
   </section>
 
+  <!-- ===== MOBILE MONEY PAYMENT MODAL ===== -->
+  <div id="paymentModal" class="hidden fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl w-full max-w-md p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto">
+      <button onclick="closePaymentModal()" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700 text-2xl leading-none" aria-label="Close">✕</button>
+
+      <!-- Step 1: choose method -->
+      <div id="paymentStepSelect">
+        <h2 class="text-2xl font-bold text-green-900">Choose Payment Method</h2>
+        <p class="text-gray-500 mt-1 text-sm">Complete your order of <span id="modalTotal" class="font-semibold">NLe 0</span> using mobile money.</p>
+
+        <div class="mt-6 space-y-3">
+          <button type="button" onclick="selectPaymentMethod('orange')" class="payment-option w-full flex items-center gap-4 border-2 border-gray-200 hover:border-orange-500 rounded-2xl p-4 text-left transition">
+            <span class="w-12 h-12 rounded-full bg-orange-500 text-white flex items-center justify-center font-bold text-lg shrink-0">OM</span>
+            <span>
+              <span class="block font-bold text-gray-900">Orange Money</span>
+              <span class="block text-sm text-gray-500">Pay via USSD code</span>
+            </span>
+          </button>
+          <button type="button" onclick="selectPaymentMethod('afrimoney')" class="payment-option w-full flex items-center gap-4 border-2 border-gray-200 hover:border-yellow-500 rounded-2xl p-4 text-left transition">
+            <span class="w-12 h-12 rounded-full bg-yellow-500 text-white flex items-center justify-center font-bold text-lg shrink-0">AM</span>
+            <span>
+              <span class="block font-bold text-gray-900">Afrimoney</span>
+              <span class="block text-sm text-gray-500">Pay via USSD menu</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Step 2: pay via chosen method -->
+      <div id="paymentStepPay" class="hidden">
+        <button type="button" onclick="backToPaymentSelect()" class="text-sm text-green-800 font-semibold mb-3">&larr; Change method</button>
+        <h2 id="payHeading" class="text-2xl font-bold text-green-900">Orange Money</h2>
+        <p class="text-gray-500 mt-1 text-sm">Amount due: <span id="modalTotal2" class="font-semibold">NLe 0</span></p>
+
+        <!-- Orange Money instructions -->
+        <div id="orangeInstructions" class="hidden mt-5 bg-orange-50 rounded-2xl p-5">
+          <p class="text-sm text-gray-700 mb-3">Dial the code below on your phone to complete payment via Orange Money:</p>
+          <div class="flex items-center gap-2">
+            <code id="orangeCode" class="flex-grow bg-white border border-orange-200 rounded-xl px-4 py-3 text-lg font-bold text-orange-700 tracking-wide">*144*2*1*079977911#</code>
+            <button type="button" onclick="copyUssdCode()" id="copyCodeBtn" class="bg-orange-500 text-white px-4 py-3 rounded-xl font-semibold hover:bg-orange-600 whitespace-nowrap">Copy</button>
+          </div>
+          <ol class="list-decimal list-inside text-sm text-gray-600 mt-4 space-y-1">
+            <li>Copy or dial the code above on your phone.</li>
+            <li>Follow the Orange Money prompts to confirm payment.</li>
+            <li>You'll receive an SMS with a transaction ID — enter it below.</li>
+          </ol>
+        </div>
+
+        <!-- Afrimoney instructions -->
+        <div id="afrimoneyInstructions" class="hidden mt-5 bg-yellow-50 rounded-2xl p-5">
+          <p class="text-sm text-gray-700 mb-3">Dial <span class="font-bold">*144#</span> on your phone to open the Afrimoney menu, then follow the prompts to send payment to Lambano Market SL.</p>
+          <ol class="list-decimal list-inside text-sm text-gray-600 mt-2 space-y-1">
+            <li>Open the Afrimoney USSD menu on your phone.</li>
+            <li>Select "Send Money" and enter the amount due.</li>
+            <li>Confirm the transaction with your PIN.</li>
+            <li>You'll receive an SMS with a transaction ID — enter it below.</li>
+          </ol>
+        </div>
+
+        <div class="mt-5">
+          <label for="txnRefInput" class="block text-sm font-semibold text-gray-700 mb-2">Transaction ID / Confirmation Code</label>
+          <input type="text" id="txnRefInput" placeholder="e.g. TXN123456789" class="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:border-green-600 focus:outline-none" autocomplete="off">
+          <p id="txnRefError" class="hidden text-red-600 text-xs mt-1">Please enter the transaction ID from your payment SMS.</p>
+        </div>
+
+        <button id="confirmPaymentBtn" onclick="confirmPayment()" class="w-full mt-6 bg-green-800 text-white py-4 rounded-full font-bold hover:bg-green-900">I've Sent Payment</button>
+        <p class="text-xs text-gray-400 text-center mt-3">Your order will be marked "Pending Verification" until we confirm the payment on our end.</p>
+      </div>
+    </div>
+  </div>
+
 <footer id="contact" class="bg-black text-white py-16">
     <div class="max-w-7xl mx-auto px-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
 
@@ -142,11 +213,104 @@
     }
     function changeQty(id, delta) { let cart = getCart(); let idx = cart.findIndex(i => i.id === id); if(idx>=0){ cart[idx].qty += delta; if(cart[idx].qty <=0) cart.splice(idx,1); saveCart(cart); renderCartPage(); updateCartCount(); updateCartPreview(); } }
     function removeItem(id) { let cart = getCart().filter(i => i.id !== id); saveCart(cart); renderCartPage(); updateCartCount(); updateCartPreview(); }
-    document.getElementById("checkoutBtn")?.addEventListener("click",()=>{ if(!getCurrentUser()){ window.location.href="signin.html?redirect=cart.html"; return; } localStorage.removeItem(STORAGE_KEYS.cart); saveOrderFromCart(); showToast("Order placed! Thank you."); setTimeout(()=>{ window.location.href="purchase.html"; },1200); });
-    function saveOrderFromCart() { const cart = getCart(); if(!cart.length) return; const user = getCurrentUser(); if(!user) return; const orders = getOrders(); const newOrder = { id: Date.now(), date: new Date().toISOString(), items: cart.map(i=>{ const p=PRODUCTS.find(pr=>pr.id===i.id); return {name:p.name, qty:i.qty, price:p.price, total:p.price*i.qty}; }), total: cartTotalPrice()+25, status:"Confirmed" }; orders.unshift(newOrder); localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders)); updateLoyaltyPoints(user.email); }
-    function updateLoyaltyPoints(email) { let points = JSON.parse(localStorage.getItem("loyaltyPoints")||"{}"); points[email] = (points[email]||0) + 10; localStorage.setItem("loyaltyPoints",JSON.stringify(points)); }
+    let selectedPaymentMethod = null;
+
+    document.getElementById("checkoutBtn")?.addEventListener("click",()=>{
+      if(!getCurrentUser()){ window.location.href="signin.html?redirect=cart.html"; return; }
+      if(!getCart().length) return;
+      openPaymentModal();
+    });
+
+    function openPaymentModal() {
+      const total = cartTotalPrice() + 25;
+      document.getElementById("modalTotal").innerHTML = `NLe ${total}`;
+      document.getElementById("modalTotal2").innerHTML = `NLe ${total}`;
+      selectedPaymentMethod = null;
+      document.getElementById("txnRefInput").value = "";
+      document.getElementById("txnRefError").classList.add("hidden");
+      document.getElementById("paymentStepSelect").classList.remove("hidden");
+      document.getElementById("paymentStepPay").classList.add("hidden");
+      document.getElementById("paymentModal").classList.remove("hidden");
+      document.body.classList.add("overflow-hidden");
+    }
+
+    function closePaymentModal() {
+      document.getElementById("paymentModal").classList.add("hidden");
+      document.body.classList.remove("overflow-hidden");
+    }
+
+    function selectPaymentMethod(method) {
+      selectedPaymentMethod = method;
+      document.getElementById("paymentStepSelect").classList.add("hidden");
+      document.getElementById("paymentStepPay").classList.remove("hidden");
+      document.getElementById("orangeInstructions").classList.toggle("hidden", method !== "orange");
+      document.getElementById("afrimoneyInstructions").classList.toggle("hidden", method !== "afrimoney");
+      document.getElementById("payHeading").innerText = method === "orange" ? "Orange Money" : "Afrimoney";
+    }
+
+    function backToPaymentSelect() {
+      document.getElementById("paymentStepSelect").classList.remove("hidden");
+      document.getElementById("paymentStepPay").classList.add("hidden");
+    }
+
+    function copyUssdCode() {
+      const code = document.getElementById("orangeCode").innerText;
+      const btn = document.getElementById("copyCodeBtn");
+      const resetLabel = () => { btn.innerText = "Copy"; };
+      const onCopied = () => { btn.innerText = "Copied!"; setTimeout(resetLabel, 1500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(code).then(onCopied).catch(() => fallbackCopy(code, onCopied));
+      } else {
+        fallbackCopy(code, onCopied);
+      }
+    }
+
+    function fallbackCopy(text, onCopied) {
+      const ta = document.createElement("textarea");
+      ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.focus(); ta.select();
+      try { document.execCommand("copy"); onCopied(); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    function confirmPayment() {
+      if (!selectedPaymentMethod) return;
+      const cart = getCart();
+      if (!cart.length) { closePaymentModal(); return; }
+      const txnRef = document.getElementById("txnRefInput").value.trim();
+      if (!txnRef) {
+        document.getElementById("txnRefError").classList.remove("hidden");
+        document.getElementById("txnRefInput").focus();
+        return;
+      }
+      document.getElementById("txnRefError").classList.add("hidden");
+      saveOrderFromCart(selectedPaymentMethod, txnRef);
+      localStorage.removeItem(STORAGE_KEYS.cart);
+      closePaymentModal();
+      showToast("Payment submitted! We'll confirm it shortly.");
+      setTimeout(()=>{ window.location.href="purchase.html"; },1200);
+    }
+
+    function saveOrderFromCart(paymentMethod, txnRef) {
+      const cart = getCart();
+      if(!cart.length) return;
+      const user = getCurrentUser();
+      if(!user) return;
+      const newOrder = {
+        id: Date.now(),
+        userEmail: user.email,
+        date: new Date().toISOString(),
+        items: cart.map(i=>{ const p=PRODUCTS.find(pr=>pr.id===i.id); return {name:p.name, qty:i.qty, price:p.price, total:p.price*i.qty}; }),
+        total: cartTotalPrice()+25,
+        paymentMethod: paymentMethod === "orange" ? "Orange Money" : "Afrimoney",
+        transactionRef: txnRef,
+        status:"Pending Verification"
+      };
+      saveOrder(newOrder);
+      addLoyaltyPoints(user.email);
+    }
     renderCartPage();
-    document.addEventListener('DOMContentLoaded', ()=>{ initInteractiveHeader(); updateCartPreview(); });
+    updateCartPreview();
   </script>
 </body>
 </html>

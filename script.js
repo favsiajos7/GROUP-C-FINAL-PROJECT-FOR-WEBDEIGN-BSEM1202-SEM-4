@@ -1,7 +1,11 @@
 /* ===== Lambano Market SL - Shared Logic ===== */
 
 // ---------- PRODUCT CATALOG ----------
-const PRODUCTS = [
+// DEFAULT_PRODUCTS is the built-in starter catalog. PRODUCTS is the live,
+// mutable catalog used across the site — it starts as a copy of the
+// defaults, then gets overwritten by whatever is saved in localStorage
+// (i.e. changes made by an admin via the admin dashboard).
+const DEFAULT_PRODUCTS = [
   { id: "p1", name: "Palm Oil", category: "Oils & Fats", price: 219, img: "./image/plamoil.jpeg", desc: "Organic red palm oil directly from local farmers.", popular: true },
   { id: "p2", name: "Cassava Leaves", category: "Leaves", price: 35, img: "./image/cassava l.jpeg", desc: "Fresh cassava leaves from local farms, ready to cook.", popular: true },
   { id: "p3", name: "Groundnuts", category: "Nuts & Seeds", price: 180, img: "./image/peanut.jpeg", desc: "Fresh groundnuts packaged for homes and businesses.", popular: true },
@@ -28,22 +32,63 @@ const PRODUCTS = [
   { id: "p24", name: "Hibiscuss Tea (Dry)", category: "Spices", price: 60, img: "./image/hibiscuss.jpeg", desc: " fresh.", popular: false },
   { id: "p25", name: "Cow Foot (Per-cooked)", category: "Proteins", price: 150, img: "./image/cowfoot.jpeg", desc: "Pre-cooked cow foot.", popular: false },
   { id: "p26", name: "Chicken (Local)", category: "Proteins", price: 200, img: "./image/chicken.jpeg", desc: "Dressed contri Fowl.", popular: false },
-
 ];
 
-const CATEGORIES = [...new Set(PRODUCTS.map(p => p.category))];
+let PRODUCTS = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+let CATEGORIES = [...new Set(PRODUCTS.map(p => p.category))];
 
 // ---------- STORAGE HELPERS ----------
-//const STORAGE_KEYS = { cart: "lambano_cart", user: "lambano_user", users: "lambano_users" };
-// Storage keys
 const STORAGE_KEYS = {
   cart: "lambano_cart",
   user: "lambano_user",
   users: "lambano_users",
   orders: "lambano_orders",
   addresses: "lambano_addresses",
-  wishlist: "lambano_wishlist"
+  wishlist: "lambano_wishlist",
+  products: "lambano_products"
 };
+
+// Load any admin-saved catalog from localStorage, overwriting the in-memory
+// PRODUCTS/CATEGORIES. Runs once, immediately, before any page code below
+// this script tag reads PRODUCTS.
+(function loadProductCatalog() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.products));
+    if (Array.isArray(saved) && saved.length) {
+      PRODUCTS = saved;
+    } else {
+      localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(PRODUCTS));
+    }
+  } catch (e) { /* fall back to DEFAULT_PRODUCTS already assigned above */ }
+  CATEGORIES = [...new Set(PRODUCTS.map(p => p.category))];
+})();
+
+function saveProductCatalog() {
+  localStorage.setItem(STORAGE_KEYS.products, JSON.stringify(PRODUCTS));
+  CATEGORIES = [...new Set(PRODUCTS.map(p => p.category))];
+}
+function addProduct(product) {
+  const id = "p" + Date.now();
+  PRODUCTS.push({ id, popular: false, ...product });
+  saveProductCatalog();
+  return id;
+}
+function updateProduct(id, updates) {
+  const idx = PRODUCTS.findIndex(p => p.id === id);
+  if (idx === -1) return false;
+  PRODUCTS[idx] = { ...PRODUCTS[idx], ...updates, id };
+  saveProductCatalog();
+  return true;
+}
+function deleteProduct(id) {
+  PRODUCTS = PRODUCTS.filter(p => p.id !== id);
+  saveProductCatalog();
+}
+function resetProductCatalog() {
+  PRODUCTS = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+  saveProductCatalog();
+}
+
 function getCart() {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.cart)) || []; }
   catch (e) { return []; }
@@ -59,6 +104,59 @@ function getCurrentUser() {
 function getUsers() {
   try { return JSON.parse(localStorage.getItem(STORAGE_KEYS.users)) || []; }
   catch (e) { return []; }
+}
+
+// ---------- ROLES & PERMISSIONS ----------
+// This is a client-side-only role gate (no backend), so it keeps the admin
+// UI hidden from regular users but is NOT real security — anyone who edits
+// their own localStorage in dev tools could bypass it. Fine for a demo/
+// school project; would need a real backend + server-side auth for
+// production use with real payments.
+const SUPER_ADMIN_EMAIL = "amoatengq5@gmail.com";
+
+function getUserRole(user) {
+  if (!user || !user.email) return null;
+  if (user.email.toLowerCase() === SUPER_ADMIN_EMAIL.toLowerCase()) return "superadmin";
+  return user.role || "customer";
+}
+function isAdmin(user) {
+  const role = getUserRole(user);
+  return role === "admin" || role === "superadmin";
+}
+function isSuperAdmin(user) {
+  return getUserRole(user) === "superadmin";
+}
+// Promote/demote a user by email. role must be "customer", "admin", or "superadmin".
+// Only meant to be called after checking isSuperAdmin(getCurrentUser()) in the UI.
+function setUserRole(email, role) {
+  let users = getUsers();
+  const idx = users.findIndex(u => u.email === email);
+  if (idx === -1) return false;
+  users[idx].role = role;
+  localStorage.setItem(STORAGE_KEYS.users, JSON.stringify(users));
+  const current = getCurrentUser();
+  if (current && current.email === email) {
+    current.role = role;
+    localStorage.setItem(STORAGE_KEYS.user, JSON.stringify(current));
+  }
+  return true;
+}
+
+// ---------- SITE STATS (for Super Admin dashboard) ----------
+function getSiteStats() {
+  const orders = getOrders();
+  const users = getUsers();
+  const totalSales = orders
+    .filter(o => o.status === "Confirmed")
+    .reduce((sum, o) => sum + (o.total || 0), 0);
+  const pendingCount = orders.filter(o => o.status === "Pending Verification").length;
+  return {
+    totalOrders: orders.length,
+    totalSales,
+    pendingCount,
+    totalUsers: users.length,
+    totalProducts: PRODUCTS.length
+  };
 }
 
 // ---------- CART ACTIONS ----------
@@ -104,6 +202,27 @@ function updateCartCount() {
     el.textContent = count;
     el.style.display = count > 0 ? "inline-block" : "none";
   });
+}
+
+// Populates the header cart-preview dropdown, if the current page has one
+function updateCartPreview() {
+  const previewDiv = document.getElementById("cartPreviewItems");
+  const totalSpan = document.getElementById("previewTotal");
+  if (!previewDiv || !totalSpan) return; // page has no preview UI, skip quietly
+  const cart = getCart();
+  if (!cart.length) {
+    previewDiv.innerHTML = '<p class="text-gray-400 text-center py-4">Your cart is empty</p>';
+  } else {
+    previewDiv.innerHTML = cart.map(item => {
+      const p = PRODUCTS.find(pr => pr.id === item.id);
+      if (!p) return "";
+      return `<div class="flex items-center justify-between gap-2">
+        <span class="truncate">${p.name} x${item.qty}</span>
+        <span class="font-semibold whitespace-nowrap">NLe ${p.price * item.qty}</span>
+      </div>`;
+    }).join("");
+  }
+  totalSpan.textContent = `NLe ${cartTotalPrice()}`;
 }
 
 // ---------- TOAST ----------
@@ -153,12 +272,6 @@ function refreshAuthUI() {
   });
 }
 
-function getCurrentUser() {
-  return JSON.parse(localStorage.getItem(STORAGE_KEYS.user) || "null");
-}
-function getUsers() {
-  return JSON.parse(localStorage.getItem(STORAGE_KEYS.users) || "[]");
-};
 function logoutUser() {
   localStorage.removeItem(STORAGE_KEYS.user);
   showToast("Signed out successfully");
@@ -166,26 +279,12 @@ function logoutUser() {
 }
 
 // ---------- ACTIVE NAV LINK ----------
-//function highlightActiveNav() {
-  //const page = window.location.pathname.split("/").pop() || "index.html";
-  //document.querySelectorAll(".nav-link, .nav-link-mobile").forEach(link => {
-   // const href = link.getAttribute("href");
-   // if (href === page) link.classList.add("active");
- // });
-//}
-
 function highlightActiveNav() {
-  // Get the current page name (e.g., "about.html")
   const page = window.location.pathname.split("/").pop() || "index.html";
-  
   document.querySelectorAll(".nav-link, .nav-link-mobile").forEach(link => {
     const href = link.getAttribute("href");
-    if (!href) return; // Skip links without an href
-
-    // Extract just the filename from the href attribute
+    if (!href) return;
     const linkPage = href.split("/").pop();
-    
-    // Compare them using lowercase to avoid case-sensitivity issues
     if (linkPage.toLowerCase() === page.toLowerCase()) {
       link.classList.add("active");
     }
@@ -201,30 +300,10 @@ function saveOrder(order) {
   orders.unshift(order);
   localStorage.setItem(STORAGE_KEYS.orders, JSON.stringify(orders));
 }
-function saveOrderFromCart() {
-  const cart = getCart();
-  if (!cart.length) return;
-  const user = getCurrentUser();
-  if (!user) return;
-  const order = {
-    id: Date.now(),
-    userEmail: user.email,
-    date: new Date().toISOString(),
-    items: cart.map(i => {
-      const p = PRODUCTS.find(pr => pr.id === i.id);
-      return { name: p.name, qty: i.qty, price: p.price, total: p.price * i.qty };
-    }),
-    total: cartTotalPrice() + 25,
-    status: "Confirmed"
-  };
-  saveOrder(order);
-  // Add loyalty points (10 per order)
-  let points = JSON.parse(localStorage.getItem("loyaltyPoints") || "{}");
-  points[user.email] = (points[user.email] || 0) + 10;
-  localStorage.setItem("loyaltyPoints", JSON.stringify(points));
-  // Clear cart
-  localStorage.removeItem(STORAGE_KEYS.cart);
-  updateCartCount();
+function addLoyaltyPoints(email, points = 10) {
+  let all = JSON.parse(localStorage.getItem("loyaltyPoints") || "{}");
+  all[email] = (all[email] || 0) + points;
+  localStorage.setItem("loyaltyPoints", JSON.stringify(all));
 }
 
 // ========== ADDRESS FUNCTIONS ==========
@@ -268,7 +347,7 @@ function removeFromWishlist(productId) {
   wishlist = wishlist.filter(w => !(w.userEmail === user.email && w.productId === productId));
   localStorage.setItem(STORAGE_KEYS.wishlist, JSON.stringify(wishlist));
   showToast("Removed from wishlist");
-};
+}
 
 // ---------- SCROLL REVEAL ----------
 function initRevealAnimations() {
@@ -308,7 +387,7 @@ function initInteractiveHeader() {
     if (logoutBtn) logoutBtn.classList.add("hidden");
   }
   if (logoutBtn) logoutBtn.onclick = () => logoutUser();
-};
+}
 
 // ---------- IMAGE FALLBACK ----------
 function attachImageFallbacks() {
@@ -327,11 +406,10 @@ function attachImageFallbacks() {
 // ---------- INIT ON EVERY PAGE ----------
 document.addEventListener("DOMContentLoaded", () => {
   updateCartCount();
+  updateCartPreview();
   refreshAuthUI();
   highlightActiveNav();
   initRevealAnimations();
   attachImageFallbacks();
   initInteractiveHeader();
-  updateCartCount();
 });
-

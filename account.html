@@ -10,32 +10,54 @@
 <body class="text-gray-900">
 
   <!-- Simple navbar (same as others but script will enhance) -->
-   <header class="bg-green-200 sticky top-0 z-50 shadow-lg">
-    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
-
-      <a href="index.html" class="flex items-center gap-3 text-2xl md:text-3xl font-bold text-gray-900">
-        <img src="./image/logo1.png" alt="Lambano Market Logo" class="h-8 md:h-10 w-auto object-contain" data-fallback="Logo">
-        <span>Lambano Market</span> <span class="text-green-800">SL</span>
+   <header class="bg-green-200 sticky top-0 z-50 shadow-md transition-shadow duration-300">
+    <div class="max-w-7xl mx-auto px-6 py-3 flex items-center justify-between gap-4">
+      <!-- Logo -->
+      <a href="index.html" class="flex items-center gap-2 text-xl md:text-2xl font-bold text-gray-900 shrink-0">
+        <img src="./image/logo1.png" alt="Lambano Market Logo" class="h-8 md:h-9 w-auto object-contain" data-fallback="Logo">
+        <span>Lambano Market <span class="text-green-800">SL</span></span>
       </a>
 
-      <nav class="hidden md:flex items-center gap-6">
-        <a href="index.html" class="nav-link text-gray-900 hover:text-green-700 duration-300">Home</a>
-        <a href="products.html" class="nav-link text-gray-900 hover:text-green-700 duration-300">Products</a>
-        <a href="services.html" class="nav-link text-gray-900 hover:text-green-700 duration-300">Services</a>
-        <a href="about.html" class="nav-link text-gray-900 hover:text-green-700 duration-300">About</a>
-        <a href="contact.html" class="nav-link text-gray-900 hover:text-green-700 duration-300">Contact</a>
-        <a href="cart.html" class="relative text-gray-900 hover:text-green-700 ">
-          Cart <span id="cartCount" class="hidden">0</span>
-        </a>
-        <a href="signin.html" class="auth-link text-gray-900 hover:text-green-700 font-semibold">Sign In</a>
-        <a href="products.html#sell"
-          class="bg-yellow-400 text-gray-900 px-6 py-2.5 rounded-full font-semibold hover:bg-yellow-500 duration-300 shadow-sm hover:shadow">
-          Sell Products
-        </a>
-      
-      </nav>
+      <!-- Desktop Navigation + Interactive Elements -->
+      <div class="hidden md:flex items-center gap-6 flex-1 justify-end">
+        <nav class="flex items-center gap-5">
+          <a href="index.html" class="nav-link text-gray-900 hover:text-green-700 font-medium ">Home</a>
+          <a href="products.html" class="nav-link text-gray-900 hover:text-green-700 font-medium">Products</a>
+          <a href="services.html" class="nav-link text-gray-900 hover:text-green-700 font-medium">Services</a>
+          <a href="about.html" class="nav-link text-gray-900 hover:text-green-700 font-medium">About</a>
+          <a href="contact.html" class="nav-link text-gray-900 hover:text-green-700 font-medium">Contact</a>
+        </nav>
 
-      <button onclick="openMenu()" class="md:hidden text-gray-900 text-3xl focus:outline-none" aria-label="Open Menu">☰</button>
+        <!-- Cart with preview -->
+        <div class="relative group" id="cartInteractive">
+          <a href="cart.html" class="relative text-gray-900 hover:text-green-700 font-medium flex items-center gap-1">
+           Cart <span id="cartCount" class="bg-green-800 text-white text-xs rounded-full px-1.5 py-0.5 min-w-[1.25rem] text-center hidden">0</span>
+          </a>
+          <div class="cart-preview absolute right-0 top-full mt-2 w-80 bg-white rounded-2xl shadow-xl p-4 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 border border-gray-100">
+            <p class="font-bold text-gray-800 border-b pb-2">🛒 Your cart</p>
+            <div id="cartPreviewItems" class="max-h-64 overflow-y-auto py-2 space-y-2 text-sm"></div>
+            <div class="border-t pt-2 mt-1 flex justify-between font-bold">
+              <span>Total:</span>
+              <span id="previewTotal">NLe 0</span>
+            </div>
+            <a href="cart.html" class="block mt-2 bg-green-800 text-white text-center py-2 rounded-full text-sm hover:bg-green-900">Go to Cart</a>
+          </div>
+        </div>
+
+        <!-- User dropdown (interactive) -->
+        <div class="relative group" id="userDropdownWrapper">
+          <button class="nav-link text-gray-900 hover:text-green-700 font-medium active" id="userMenuBtn" class="flex items-center gap-1 text-gray-900 font-semibold hover:text-green-700">
+            <span id="userGreeting">Sign In</span>
+           
+          </button>
+          
+        </div>
+
+        <a href="products.html#sell" class="bg-yellow-400 text-gray-900 px-5 py-2 rounded-full font-semibold hover:bg-yellow-500 duration-300 shadow-sm whitespace-nowrap">Sell Products</a>
+      </div>
+
+      <!-- Mobile menu button -->
+      <button onclick="openMenu()" class="md:hidden text-gray-900 text-2xl focus:outline-none" aria-label="Open Menu">☰</button>
     </div>
   </header>
   <div id="mobileMenu" class="fixed inset-0 bg-green-900/95 z-50 flex flex-col items-center justify-center gap-6 transform translate-x-full transition-transform duration-300">
@@ -61,6 +83,7 @@
           <button data-tab="addresses" class="account-tab w-full text-left px-4 py-3 rounded-xl font-semibold text-gray-700 hover:bg-orange-50">📍 Saved Addresses</button>
           <button data-tab="wishlist" class="account-tab w-full text-left px-4 py-3 rounded-xl font-semibold text-gray-700 hover:bg-orange-50">❤️ Wishlist</button>
           <button data-tab="rewards" class="account-tab w-full text-left px-4 py-3 rounded-xl font-semibold text-gray-700 hover:bg-orange-50">🌱 Rewards</button>
+          <a id="adminDashboardLink" href="admin.html" class="hidden block text-center mt-4 bg-green-800 text-white px-4 py-3 rounded-xl font-semibold hover:bg-green-900">🛠️ Admin Dashboard</a>
         </aside>
 
         <!-- Main content panels -->
@@ -92,7 +115,12 @@
             </div>
             <div id="addressesList" class="grid md:grid-cols-2 gap-4"></div>
             <form id="newAddressForm" class=" mt-6 border-t pt-6 grid md:grid-cols-2 gap-4">
-              <input type="text" id="addrLabel" placeholder="Label (Home/Office)" class="border p-3 rounded-xl">
+              <select id="addrLabel" class="border p-3 rounded-xl text-gray-700">
+                <option value="" disabled selected>Select label</option>
+                <option value="Home">🏠 Home</option>
+                <option value="Office">🏢 Office</option>
+                <option value="Other">📍 Other</option>
+              </select>
               <input type="text" id="addrStreet" placeholder="Street address" class="border p-3 rounded-xl">
               <input type="text" id="addrCity" placeholder="City" class="border p-3 rounded-xl">
               <input type="text" id="addrDistrict" placeholder="District" class="border p-3 rounded-xl">
@@ -126,7 +154,7 @@
   <!-- Guest view (shown when not signed in) -->
   <section id="guestView" class="min-h-[70vh] bg-orange-50 flex items-center justify-center">
     <div class="text-center max-w-md px-6">
-      <div class="text-6xl mb-4">🔒</div>
+      
       <h2 class="text-3xl font-bold text-green-900">You're not signed in</h2>
       <p class="text-gray-600 mt-3">Sign in or create an account to view your dashboard, order history, and rewards.</p>
       <div class="flex flex-col sm:flex-row gap-4 mt-8 justify-center">
@@ -199,22 +227,36 @@
       document.getElementById("accEmail").value = user.email || "";
       document.getElementById("accPhone").value = user.phone || "";
 
+      // Show admin dashboard link for admins/super admins
+      const adminLink = document.getElementById("adminDashboardLink");
+      if (adminLink) adminLink.classList.toggle("hidden", !isAdmin(user));
+
       // Load orders
       const allOrders = getOrders();
       const userOrders = allOrders.filter(o => o.userEmail === user.email);
       const ordersDiv = document.getElementById("orderHistoryList");
       const noOrdersMsg = document.getElementById("noOrdersMsg");
       if (userOrders.length) {
-        ordersDiv.innerHTML = userOrders.map(o => `
+        ordersDiv.innerHTML = userOrders.map(o => {
+          const statusStyle = o.status === "Confirmed"
+            ? "bg-green-100 text-green-800"
+            : o.status === "Pending Verification"
+              ? "bg-yellow-100 text-yellow-800"
+              : "bg-gray-100 text-gray-700";
+          return `
           <div class="border rounded-xl p-4">
             <div class="flex justify-between items-start">
               <div><span class="font-bold">Order #${o.id}</span><br><span class="text-sm text-gray-500">${new Date(o.date).toLocaleDateString()}</span></div>
-              <span class="bg-green-100 text-green-800 px-3 py-1 rounded-full text-xs font-semibold">${o.status}</span>
+              <span class="${statusStyle} px-3 py-1 rounded-full text-xs font-semibold">${o.status}</span>
             </div>
             <div class="mt-2"><span class="font-semibold">Total:</span> NLe ${o.total}</div>
+            ${o.paymentMethod ? `<div class="text-sm text-gray-500">Paid via ${o.paymentMethod}</div>` : ""}
+            ${o.transactionRef ? `<div class="text-sm text-gray-500">Transaction ID: <span class="font-mono">${o.transactionRef}</span></div>` : ""}
+            ${o.status === "Pending Verification" ? `<div class="text-xs text-yellow-700 mt-1">We're confirming your payment — this usually takes a few hours.</div>` : ""}
             <ul class="mt-2 text-sm text-gray-600">${o.items.map(i => `<li>${i.name} x${i.qty} = NLe ${i.total}</li>`).join("")}</ul>
           </div>
-        `).join("");
+        `;
+        }).join("");
         noOrdersMsg.classList.add("hidden");
       } else {
         ordersDiv.innerHTML = "";
@@ -299,7 +341,7 @@
     });
 
     // Update account details form
-    document.getElementById("updateDetailsForm").addEventListener("submit", (e) => {
+    document.getElementById("updateDetailsForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
       const user = getCurrentUser();
       if (!user) return;
